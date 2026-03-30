@@ -1,0 +1,4 @@
+timestamp,lot_name,occupied_spots,available_spots,total_capacity
+2026-03-30 00:00,Stadium_Deck,0,4,4
+2026-03-30 00:00,Athletics_Deck,1,3,4
+2026-03-30 00:00,Haley_Deck,0,2,2
