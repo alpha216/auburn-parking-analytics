@@ -1,10 +1,8 @@
 # Auburn Parking Analytics
 
-**Parking occupancy data collection and heatmap visualization for Auburn University parking decks.**
+**Parking occupancy data collection and heatmap visualization for Auburn University EV Parking Spots.**
 
 A full-stack data pipeline that crawls parking lot occupancy data every 5 minutes, stores it in PostgreSQL, aggregates it into heatmaps, and serves an interactive dashboard — all running 24/7 on free-tier cloud infrastructure.
-
-> 🔗 **Live Site**: [auburn-parking-analytics.vercel.app](https://auburn-parking-analytics.vercel.app)
 
 ---
 
@@ -13,8 +11,8 @@ A full-stack data pipeline that crawls parking lot occupancy data every 5 minute
 ```
   Auburn Parking API          Oracle Cloud (Ubuntu)              Cloudflare
   ┌───────────────┐     ┌──────────────────────────────┐    ┌──────────────┐
-  │  AUParking API   │────▶│  Python Crawler (every 5min) │    │  R2 Bucket   │
-  │  (3 decks)    │     │         │                    │    │  (JSON store)│
+  │ AUParking API │────▶│  Python Crawler (every 5min) │    │  R2 Bucket   │
+  │  (3 Places)   │     │         │                    │    │ (JSON store) │
   └───────────────┘     │         ▼                    │    └──────┬───────┘
                         │    PostgreSQL DB             │           │
                         │         │                    │           │
@@ -39,8 +37,8 @@ A full-stack data pipeline that crawls parking lot occupancy data every 5 minute
 | **Data Collection**    | Python 3 + `requests`           | Crawl parking API every 5 minutes      |
 | **Database**           | PostgreSQL                      | Store all historical occupancy data    |
 | **Aggregation**        | Python + SQL                    | Compute heatmap matrices from raw data |
-| **Object Storage**     | Cloudflare R2                    | Host pre-computed heatmap JSON files   |
-| **CDN / API**          | Cloudflare Workers (TypeScript)  | Serve R2 objects with CORS headers     |
+| **Object Storage**     | Cloudflare R2                   | Host pre-computed heatmap JSON files   |
+| **CDN / API**          | Cloudflare Workers (TypeScript) | Serve R2 objects with CORS headers     |
 | **Frontend**           | React + Vite                    | Interactive heatmap dashboard          |
 | **Hosting (Server)**   | Oracle Cloud — Ubuntu VM        | Runs crawler, DB, and scheduler 24/7   |
 | **Hosting (Frontend)** | Vercel                          | Deploys and serves the React app       |
