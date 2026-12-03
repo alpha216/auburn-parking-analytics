@@ -36,13 +36,13 @@ export default function useHeatmapData() {
     // UI state
     const [selectedLots, setSelectedLots] = useState([]);
     const [dayRange, setDayRange] = useState('all');
-    const [cellSize, setCellSize] = useState('5M');
+    const [cellSize, setCellSize] = useState('15M');
     const [startHour, setStartHour] = useState(0);
     const [endHour, setEndHour] = useState(24);
 
     // Fetch meta on mount
     useEffect(() => {
-        fetch('/heatmaps/meta.json')
+        fetch('https://api.alphacar.dev/parking-stat/meta.json')
             .then(r => r.json())
             .then(m => {
                 setMeta(m);
@@ -56,7 +56,7 @@ export default function useHeatmapData() {
         if (!meta) return;
         setLoading(true);
         const file = dayRange === 'all' ? 'all.json' : `${dayRange}.json`;
-        fetch(`/heatmaps/${file}`)
+        fetch(`https://api.alphacar.dev/parking-stat/${file}`)
             .then(r => r.json())
             .then(d => {
                 setRawData(d);

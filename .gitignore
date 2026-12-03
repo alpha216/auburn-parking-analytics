@@ -235,3 +235,8 @@ nohup.out
 .DS_Store
 .env_example
 /server/heatmaps
+node_modules/
+/package.json
+/package-lock.json
+.vercel
+.env*.local
