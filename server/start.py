@@ -16,6 +16,7 @@ from typing import List
 import pytz
 from dotenv import load_dotenv
 import boto3
+from botocore.config import Config
 
 # Ensure we are running from the Project Root
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,6 +65,7 @@ def upload_heatmaps_to_r2(output_dir: str, filenames: List[str]) -> bool:
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_key,
         region_name=os.getenv("R2_REGION", "auto"),
+        config=Config(connect_timeout=10, read_timeout=60, retries={"max_attempts": 3}),
     )
 
     # Build list of existing local files to upload
@@ -144,7 +146,7 @@ def git_commit_and_push():
         )
         
         if result.returncode == 0:
-            subprocess.run(["git", "push"], check=True)
+            subprocess.run(["git", "push"], check=True, timeout=120)
             print(f"✅ Git commit and push successful: {commit_msg}")
             return True
         else:

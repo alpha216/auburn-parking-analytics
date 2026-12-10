@@ -34,7 +34,7 @@ def get_seconds_until_next_interval():
 
 def fetch_stadium_data():
     try:
-        stadiumResponse = requests.get(URLS['stadium'])
+        stadiumResponse = requests.get(URLS['stadium'], timeout=(10, 30))
         if not stadiumResponse.ok:
             return None
         
@@ -61,7 +61,7 @@ def fetch_stadium_data():
 
 def fetch_athletics_data():
     try:
-        athleticsResponse = requests.get(URLS['athletics'])
+        athleticsResponse = requests.get(URLS['athletics'], timeout=(10, 30))
         if not athleticsResponse.ok:
             return None
         
@@ -86,7 +86,7 @@ def fetch_athletics_data():
 
 def fetch_haley_data():
     try:
-        haleyResponse = requests.get(URLS['haley'])
+        haleyResponse = requests.get(URLS['haley'], timeout=(10, 30))
         if not haleyResponse.ok:
             return None
         
