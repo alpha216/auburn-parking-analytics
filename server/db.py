@@ -41,6 +41,23 @@ class DB:
     def close_connection(self):
         self.conn.close()
 
+    def is_alive(self):
+        """Return True if the connection can still run a query.
+
+        Any failure (closed socket, aborted transaction, ...) counts as dead,
+        so the caller can exit and let the supervisor start a fresh process.
+        """
+        if self.conn.closed:
+            return False
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute("SELECT 1")
+            cursor.close()
+            self.conn.rollback()  # don't leave the session idle in transaction
+            return True
+        except Exception:
+            return False
+
     def test_connection(self):
         """Test the database connection."""
         try:

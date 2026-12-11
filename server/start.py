@@ -163,6 +163,13 @@ def git_commit_and_push():
         return False
 
 
+def ensure_db_alive(db):
+    """Exit if the DB connection is gone; Docker's restart policy brings us back."""
+    if not db.is_alive():
+        print("❌ Database connection lost; exiting so Docker restarts the crawler.")
+        sys.exit(1)
+
+
 def run_daily_tasks(db):
     """Run all daily tasks: heatmaps, CSV export, git commit."""
     print("\n" + "=" * 60)
@@ -210,6 +217,7 @@ def main():
     
     try:
         while True:
+            ensure_db_alive(db)
             now = datetime.now(CENTRAL_TZ)
             
             # Check for 5-minute crawl interval
