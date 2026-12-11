@@ -3,6 +3,7 @@
 Run: cd server && ../venv/bin/python -m unittest test_db_alive -v
 """
 import unittest
+from datetime import datetime
 from unittest.mock import MagicMock
 
 import psycopg2
@@ -53,6 +54,40 @@ class EnsureDbAliveTest(unittest.TestCase):
         db = MagicMock()
         db.is_alive.return_value = True
         start.ensure_db_alive(db)  # must not raise
+
+
+class HasRowsSinceTest(unittest.TestCase):
+    def test_true_when_row_found(self):
+        db = make_db()
+        db.conn.cursor.return_value.fetchone.return_value = (1,)
+        self.assertTrue(db.has_rows_since(datetime(2026, 12, 10, 19, 50)))
+        db.conn.rollback.assert_called_once()
+
+    def test_false_when_no_row(self):
+        db = make_db()
+        db.conn.cursor.return_value.fetchone.return_value = None
+        self.assertFalse(db.has_rows_since(datetime(2026, 12, 10, 19, 50)))
+
+    def test_false_on_error(self):
+        db = make_db()
+        db.conn.cursor.return_value.execute.side_effect = psycopg2.OperationalError()
+        self.assertFalse(db.has_rows_since(datetime(2026, 12, 10, 19, 50)))
+
+
+class InitialCrawlSlotTest(unittest.TestCase):
+    NOW = start.CENTRAL_TZ.localize(datetime(2026, 12, 10, 19, 52, 30))
+
+    def test_skips_slot_already_in_db(self):
+        db = MagicMock()
+        db.has_rows_since.return_value = True
+        self.assertEqual(start.initial_crawl_slot(db, self.NOW), (19 * 60 + 52) // 5)
+        db.has_rows_since.assert_called_once_with(
+            start.CENTRAL_TZ.localize(datetime(2026, 12, 10, 19, 50)))
+
+    def test_crawls_when_slot_empty(self):
+        db = MagicMock()
+        db.has_rows_since.return_value = False
+        self.assertIsNone(start.initial_crawl_slot(db, self.NOW))
 
 
 if __name__ == "__main__":

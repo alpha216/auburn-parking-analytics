@@ -163,6 +163,19 @@ def git_commit_and_push():
         return False
 
 
+def initial_crawl_slot(db, now):
+    """Slot index to treat as already crawled at startup, or None.
+
+    A restart inside a 5-minute slot that was already crawled must not crawl
+    it again (that inserts duplicate rows that end up in the public CSVs).
+    """
+    slot_start = now.replace(minute=now.minute - now.minute % CRAWL_INTERVAL_MINUTES,
+                             second=0, microsecond=0)
+    if db.has_rows_since(slot_start):
+        return (now.hour * 60 + now.minute) // CRAWL_INTERVAL_MINUTES
+    return None
+
+
 def ensure_db_alive(db):
     """Exit if the DB connection is gone; Docker's restart policy brings us back."""
     if not db.is_alive():
@@ -211,7 +224,7 @@ def main():
     
     # Track last daily run
     last_daily_date = None
-    last_crawl_time = None
+    last_crawl_time = initial_crawl_slot(db, datetime.now(CENTRAL_TZ))
     
     print("Scheduler started.\n")
     

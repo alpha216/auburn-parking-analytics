@@ -58,6 +58,18 @@ class DB:
         except Exception:
             return False
 
+    def has_rows_since(self, ts):
+        """Return True if parking_data has any row with timestamp >= ts."""
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute("SELECT 1 FROM parking_data WHERE timestamp >= %s LIMIT 1", (ts,))
+            found = cursor.fetchone() is not None
+            cursor.close()
+            self.conn.rollback()
+            return found
+        except Exception:
+            return False
+
     def test_connection(self):
         """Test the database connection."""
         try:
