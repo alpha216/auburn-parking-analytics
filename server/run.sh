@@ -1,19 +1,8 @@
-# kill existing process
-pkill -f start.py
-
-# wait for 1 second
-sleep 1
-
-# change directory
-cd /home/ubuntu/auburn-parking-analytics/server
-
-
-        
-# run parking.py
-nohup /home/ubuntu/auburn-parking-analytics/venv/bin/python -u start.py > nohup.out 2>&1 &
-
-# check process
-ps aux | grep start.py
-
-# To enter venv
-# source /home/ubuntu/auburn-parking-analytics/venv/bin/activate
+#!/bin/sh
+# The crawler (start.py) now runs in Docker as the "crawler" service of
+# ~/parking-docker/compose.yaml. Do not start it with nohup: two copies
+# would run side by side.
+echo "start.py now runs in Docker. Use:"
+echo "  cd ~/parking-docker && sudo docker compose up -d crawler"
+echo "  sudo docker compose logs -f crawler"
+exit 1
