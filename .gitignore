@@ -240,3 +240,6 @@ node_modules/
 /package-lock.json
 .vercel
 .env*.local
+
+# Docker Compose secrets (db.env, crawler.env)
+*.env

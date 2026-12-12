@@ -49,12 +49,13 @@ A full-stack data pipeline that crawls parking lot occupancy data every 5 minute
 
 ```
 auburn-parking-analytics/
+├── compose.yaml               # PostgreSQL + crawler containers
+├── Dockerfile                 # Crawler runtime image
 ├── server/                    # Backend — runs on Oracle Cloud Ubuntu VM
 │   ├── start.py               # Central scheduler (crawl + daily tasks)
 │   ├── parking_crawl.py       # API crawler for 3 parking decks
 │   ├── db.py                  # PostgreSQL database layer (ORM-free)
 │   ├── aggregate_heatmaps.py  # Generates heatmap JSON from DB data
-│   ├── run.sh                 # Deployment script (nohup)
 │   └── requirements.txt       # Python dependencies
 │
 ├── r2-worker/                 # Cloudflare Worker — CDN proxy for R2
@@ -102,7 +103,7 @@ A long-running process on the Ubuntu server that orchestrates everything:
   2. **Upload to R2** — Pushes JSON files to Cloudflare R2 via `boto3` (S3-compatible API)
   3. **Export CSV + Git push** — Exports weekly CSV files and auto-commits to this repo
 
-The scheduler runs as a background process using `nohup`, managed by `run.sh`.
+The scheduler runs in a Docker container (`parking-crawler`), managed by Docker Compose and restarted automatically if it exits.
 
 ### 3. Database — PostgreSQL
 
@@ -224,10 +225,19 @@ ssh ubuntu@<server-ip>
 
 # Set up environment
 cp .env_exmaple .env   # Fill in DB + R2 credentials
-pip install -r server/requirements.txt
 
-# Start the scheduler (runs in background)
-bash server/run.sh
+# Also create (git-ignored):
+#   db.env       POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+#   crawler.env  GH_TOKEN (used for the daily git push)
+
+# First run only: create the database volume
+sudo docker volume create parking-pgdata
+
+# Start the database and the scheduler
+sudo docker compose up -d --build
+
+# Follow the logs
+sudo docker compose logs -f crawler
 ```
 
 ### Frontend (Vercel)
@@ -272,6 +282,6 @@ R2_BUCKET=
 - **Cloud infrastructure** — Oracle Cloud VM, Cloudflare R2/Workers, Vercel, PostgreSQL
 - **API reverse engineering** — Identified EV charger spots from parking API by GPS coordinates
 - **Database design** — Indexed time-series schema with timezone-aware queries
-- **DevOps / Automation** — Cron-style scheduler, nohup process management, auto git commits
+- **DevOps / Automation** — Cron-style scheduler, Docker Compose deployment, auto git commits
 - **Frontend visualization** — Canvas-rendered heatmaps with real-time filtering and aggregation
 - **Cost optimization** — Entire stack runs on free tiers (Oracle Cloud, Cloudflare, Vercel)

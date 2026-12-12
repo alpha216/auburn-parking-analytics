@@ -1,5 +1,5 @@
 # Runtime for server/start.py. Code is NOT baked in: compose bind-mounts
-# the repo at /app (see ~/parking-docker/compose.yaml).
+# the repo at /app (see compose.yaml).
 FROM python:3.12-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git \

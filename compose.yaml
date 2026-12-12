@@ -1,0 +1,60 @@
+# Auburn parking analytics stack.
+name: parking
+
+services:
+  postgres-db:
+    container_name: postgres-db
+    image: postgres:18
+    env_file: db.env
+    ports:
+      - "127.0.0.1:5432:5432"   # local only; crawler uses localhost:5432
+    restart: unless-stopped
+    stop_grace_period: 1m
+    volumes:
+      - parking-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  crawler:
+    container_name: parking-crawler
+    image: parking-crawler
+    build:
+      context: .
+    init: true                        # forward SIGTERM so docker stop is clean (no stale .git locks)
+    user: "1001:1001"                 # ubuntu (uid 1001 on this VM; 1000 is opc); never write root-owned files into the repo
+    volumes:
+      - .:/app
+    env_file:
+      - .env   # DB creds, R2 keys
+      - crawler.env                                  # GH_TOKEN (chmod 600)
+    environment:
+      DB_HOST: postgres-db            # overrides localhost from the repo .env
+      DB_PORT: "5432"
+      HOME: /tmp
+      TZ: America/Chicago
+      GIT_CONFIG_COUNT: "4"
+      GIT_CONFIG_KEY_0: user.name
+      GIT_CONFIG_VALUE_0: "alpha216"
+      GIT_CONFIG_KEY_1: user.email
+      GIT_CONFIG_VALUE_1: "cgiasdf@gmail.com"
+      GIT_CONFIG_KEY_2: safe.directory
+      GIT_CONFIG_VALUE_2: /app
+      GIT_CONFIG_KEY_3: credential.helper
+      # $$ = literal $ for compose; git's shell expands GH_TOKEN at push time
+      GIT_CONFIG_VALUE_3: '!f() { echo username=x-access-token; echo "password=$$GH_TOKEN"; }; f'
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  parking-pgdata:
+    external: true   # created by hand; `compose down -v` never deletes it
